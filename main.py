@@ -1,7 +1,6 @@
 from leia.cliente_ollama import consultar_model
-import leia.interface
-
+import leia.interface.interface as interface
 
 
 if __name__ == "__main__":
-    leia.interface.iniciar_interface()
+    interface.iniciar_interface()
