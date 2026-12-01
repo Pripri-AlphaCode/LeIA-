@@ -1,6 +1,7 @@
 import streamlit as st
 from leia.cliente_ollama import consultar_model
 from leia.interface.style import STYLE
+from leia.prompts import gerar_prompt_sistema
 
 
 MODELO = "qwen2.5-coder:7b-instruct"
@@ -14,7 +15,12 @@ def aplicar_estilo_figma():
 
 
 def processar_pergunta(pergunta_usuario: str):
-    mensagens = st.session_state.mensagens
+    pergunta_usuario = pergunta_usuario.strip()
+    if not pergunta_usuario:
+        st.warning("Digite uma pergunta antes de enviar.")
+        return
+
+    mensagens = list(st.session_state.get("mensagens", []))
     mensagens.append({"role": "user", "content": pergunta_usuario})
 
     with st.chat_message("user"):
@@ -33,11 +39,12 @@ def processar_pergunta(pergunta_usuario: str):
             st.error(f"Erro ao gerar a resposta: {erro}")
             return
 
-        if not texto_resposta:
+        if not texto_resposta or not texto_resposta.strip():
             st.warning("O modelo retornou uma resposta sem texto.")
             return
 
-        mensagens.append({"role": "assistant", "content": texto_resposta})
+        st.session_state.mensagens.append({"role": "user", "content": pergunta_usuario})
+        st.session_state.mensagens.append({"role": "assistant", "content": texto_resposta})
 
 
 def iniciar_interface():
@@ -75,14 +82,19 @@ def iniciar_interface():
     )
 
     # Se o aluno escolher "Outros", exibe campo de texto personalizado na barra lateral
+    outro_estilo = ""
     estilo_final = estilo_escolhido
     if "Outros" in estilo_escolhido:
         outro_estilo = st.sidebar.text_input(
             "Descreva seu modelo personalizado:",
             placeholder="Ex: Foco em analogias com música..."
         )
-        if outro_estilo.strip():
-            estilo_final = f"Outros: {outro_estilo}"
+        outro_estilo_limpo = outro_estilo.strip()
+        estilo_final = (
+            f"Outros: {outro_estilo_limpo}"
+            if outro_estilo_limpo
+            else "Outros: modelo personalizado não informado"
+        )
 
     topico_estudo = st.sidebar.selectbox(
         "Tópico de estudo atual",
@@ -107,14 +119,12 @@ def iniciar_interface():
     # GERENCIAMENTO DE ESTADO E PROMPT SOCRÁTICO
     # -------------------------------------------------------------
     if "mensagens" not in st.session_state or botao_aplicar:
-        foco_extra = f" Objetivo específico declarado pelo aluno: {objetivo_aluno}." if objetivo_aluno.strip() else ""
-        prompt_sistema = (
-            f"Você é o LeIA (Lecionador Inteligente e Adaptativo), um tutor de Algoritmos e Programação de Computadores (APC) "
-            f"empático, acolhedor e socrático. Responda sempre em Português do Brasil. "
-            f"Perfil atual do aluno: Nível {nivel_aluno}, estilo de aprendizagem escolhido: {estilo_final}, "
-            f"estudando o tópico {topico_estudo}.{foco_extra} "
-            f"DIRETRIZ DE OURO: Nunca entregue o código pronto de exercícios. "
-            f"Guie o aluno passo a passo com perguntas orientadoras, analogias claras e feedback positivo."
+        prompt_sistema = gerar_prompt_sistema(
+            nivel_aluno=nivel_aluno,
+            estilo_escolhido=estilo_escolhido,
+            topico_estudo=topico_estudo,
+            objetivo_aluno=objetivo_aluno,
+            estilo_personalizado=outro_estilo
         )
 
         st.session_state.mensagens = [
