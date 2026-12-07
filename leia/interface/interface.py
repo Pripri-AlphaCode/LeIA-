@@ -3,13 +3,6 @@ from leia.cliente_ollama import consultar_model
 from leia.interface.style import STYLE
 from leia.prompts import gerar_prompt_sistema
 
-<<<<<<< HEAD
-
-MODELO = "gpt-oss:20b"
-
-
-=======
->>>>>>> b60fde4e0336fcdcd501ec3ff746c9e84b6fefdc
 def aplicar_estilo_figma():
     st.markdown(
         STYLE,
