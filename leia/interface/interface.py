@@ -4,7 +4,7 @@ from leia.interface.style import STYLE
 from leia.prompts import gerar_prompt_sistema
 
 
-MODELO = "qwen2.5-coder:7b-instruct"
+MODELO = "gpt-oss:20b"
 
 
 def aplicar_estilo_figma():

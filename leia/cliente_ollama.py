@@ -7,7 +7,11 @@ def consultar_model(modelo, mensagens):
         messages = mensagens,
         stream = True,
         options = {
-            'num_gpu': 999
+            'num_gpu': 999,
+            'temperature': 1,
+            'num_predict': 1024,
+            'num_ctx': 8192,
+            'num_thread': 6
         }
         )
     

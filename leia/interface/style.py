@@ -162,6 +162,19 @@ STYLE = """
             font-weight: 700 !important;
         }
 
+        /* Código sempre escuro, independentemente do tema do Streamlit */
+        div[data-testid="stChatMessage"] [data-testid="stCode"],
+        div[data-testid="stChatMessage"] pre,
+        div[data-testid="stChatMessage"] code {
+            background-color: #242321 !important;
+            color: #f8fafc !important;
+            color-scheme: dark;
+        }
+
+        div[data-testid="stChatMessage"] pre code {
+            background-color: transparent !important;
+        }
+
         /* Botões de Ação e Sugestões Rápidas */
         div.stButton > button {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.35) 100%);
