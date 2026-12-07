@@ -3,18 +3,20 @@ from leia.cliente_ollama import consultar_model
 from leia.interface.style import STYLE
 from leia.prompts import gerar_prompt_sistema
 
+<<<<<<< HEAD
 
 MODELO = "gpt-oss:20b"
 
 
+=======
+>>>>>>> b60fde4e0336fcdcd501ec3ff746c9e84b6fefdc
 def aplicar_estilo_figma():
     st.markdown(
         STYLE,
         unsafe_allow_html=True,
     )
 
-
-def processar_pergunta(pergunta_usuario: str):
+def processar_pergunta(pergunta_usuario: str, modelo_ia: str):
     pergunta_usuario = pergunta_usuario.strip()
     if not pergunta_usuario:
         st.warning("Digite uma pergunta antes de enviar.")
@@ -28,7 +30,7 @@ def processar_pergunta(pergunta_usuario: str):
 
     with st.chat_message("assistant"):
         try:
-            trechos = consultar_model(modelo=MODELO, mensagens=mensagens)
+            trechos = consultar_model(modelo=modelo_ia, mensagens=mensagens)
 
             texto_resposta = st.write_stream(
                 trecho.message.content
@@ -62,6 +64,13 @@ def iniciar_interface():
     st.sidebar.markdown("## ⚙️ Painel do Aluno")
     st.sidebar.caption("Personalize sua experiência de tutoria em APC.")
     st.sidebar.divider()
+
+    modelo_ia_selectbox = st.sidebar.selectbox(
+        "Modelo de IA",
+        ["GPT-OSS", "QWEN3.5", "QWEN2.5-CODER"]
+    )
+
+    MODELO = modelo_ia_selectbox
 
     nivel_aluno = st.sidebar.selectbox(
         "Nível atual em programação",
@@ -172,8 +181,11 @@ def iniciar_interface():
 
     # Dispara pergunta se o aluno clicou em uma sugestão rápida
     if sugestao_clicada:
-        processar_pergunta(sugestao_clicada)
+        processar_pergunta(sugestao_clicada, MODELO)
         st.rerun()
 
     if pergunta := st.chat_input("Digite sua dúvida ou cole um trecho de código Python..."):
-        processar_pergunta(pergunta)
+        if pergunta == "/balloons":
+            st.balloons()
+        else:
+            processar_pergunta(pergunta, MODELO)
